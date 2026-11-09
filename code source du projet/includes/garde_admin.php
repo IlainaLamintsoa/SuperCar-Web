@@ -10,6 +10,6 @@
 require_once __DIR__ . '/session.php';
 
 if (!est_admin()) {
-    header('Location: logina.php');
+    header('Location: login.php');
     exit();
 }
