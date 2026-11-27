@@ -4,6 +4,11 @@
 //  Reçoit : $audit (liste).
 //  Page 100% lecture : aucun formulaire, rien à modifier ici — les
 //  lignes sont écrites par le trigger MySQL, pas par cette page.
+//  Chaque ligne est créée automatiquement par un trigger MySQL
+//  (<code>insert_voiture</code>) dès qu'une voiture est ajoutée en base —
+//   même si l'ajout ne passe pas par ce site. L'admin responsable n'est
+//   ajouté qu'ensuite, par le contrôleur : un trigger n'a pas accès à la
+//   session du site.
 // ============================================================
 require __DIR__ . '/layout_haut.php';
 ?>
@@ -15,14 +20,6 @@ require __DIR__ . '/layout_haut.php';
     <span class="page-sub"><?= count($audit) ?> actions enregistrées</span>
 </div>
 
-
-<p class="page-note">
-    Chaque ligne est créée automatiquement par un trigger MySQL
-    (<code>insert_voiture</code>) dès qu'une voiture est ajoutée en base —
-    même si l'ajout ne passe pas par ce site. L'admin responsable n'est
-    ajouté qu'ensuite, par le contrôleur : un trigger n'a pas accès à la
-    session du site.
-</p>
 
 
 <div class="table-wrap">

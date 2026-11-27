@@ -20,18 +20,31 @@ if (!empty($_POST)) {
     csrf_verifier();
 }
 
-// Pour afficher le statut en toutes lettres et avec la bonne couleur.
-// Statut 1 (Confirmé) = voiture réservée → indisponible côté client.
-// Statut 3 (Terminé)  = essai réalisé   → la voiture redevient disponible.
-$statuts_labels = ['en_attente' => 'En attente', 'confirme' => 'Confirmé', 'refuse' => 'Refusé', 'termine' => 'Terminé'];
-$statuts_class = ['en_attente' => 'badge-wait', 'confirme' => 'badge-ok', 'refuse' => 'badge-no', 'termine' => 'badge-done'];
+// Les statuts sont stockés en TEXTE dans la base.
+// Confirmé = voiture réservée → indisponible côté client.
+// Terminé  = essai réalisé   → la voiture redevient disponible.
+$statuts_labels = [
+    'En attente' => 'En attente',
+    'Confirmé'   => 'Confirmé',
+    'Refusé'     => 'Refusé',
+    'Terminé'    => 'Terminé',
+];
+$statuts_class = [
+    'En attente' => 'badge-wait',
+    'Confirmé'   => 'badge-ok',
+    'Refusé'     => 'badge-no',
+    'Terminé'    => 'badge-done',
+];
 
 // ---- Changement de statut (formulaire envoyé) ----
 if (isset($_POST['set_statut'])) {
-    $nid = intval($_POST['id_demande']);
-    $stat = intval($_POST['statut']);
-    $com = trim($_POST['commentaire']);
-    maj_statut_essai($lienbd, $nid, $stat, $com);
+    $nid  = intval($_POST['id_demande']);
+    $stat = $_POST['statut'] ?? '';
+    $com  = trim($_POST['commentaire'] ?? '');
+    // On n'accepte que les 4 valeurs valides
+    if ($nid > 0 && isset($statuts_class[$stat])) {
+        maj_statut_essai($lienbd, $nid, $stat, $com);
+    }
     header('Location: admin_essais.php?succes=update');
     exit();
 }
@@ -47,7 +60,11 @@ if (isset($_POST['supprimer'])) {
 }
 
 // ---- Données pour l'affichage ----
-$filtre = isset($_GET['filtre']) ? intval($_GET['filtre']) : -1;
+// '' = tout afficher, sinon une des 4 valeurs de statut
+$filtre = $_GET['filtre'] ?? '';
+if (!isset($statuts_class[$filtre])) {
+    $filtre = '';
+}
 $essais = get_essais_admin($lienbd, $filtre);
 
 $detail = ($action === 'detail' && $id > 0) ? get_essai_detail($lienbd, $id) : null;

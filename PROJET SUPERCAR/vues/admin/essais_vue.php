@@ -18,11 +18,11 @@ require __DIR__ . '/layout_haut.php';
 
 <!-- FILTRES -->
 <div class="filtres">
-    <a href="admin_essais.php" class="btn <?= $filtre<0?'btn-primary':'btn-ghost' ?>">Tout</a>
-    <a href="?filtre=0" class="btn <?= $filtre===0?'btn-primary':'btn-ghost' ?>">En attente</a>
-    <a href="?filtre=1" class="btn <?= $filtre===1?'btn-primary':'btn-ghost' ?>">Confirmés</a>
-    <a href="?filtre=2" class="btn <?= $filtre===2?'btn-primary':'btn-ghost' ?>">Refusés</a>
-    <a href="?filtre=3" class="btn <?= $filtre===3?'btn-primary':'btn-ghost' ?>">Terminés</a>
+    <a href="admin_essais.php" class="btn <?= $filtre===''?'btn-primary':'btn-ghost' ?>">Tout</a>
+    <a href="?filtre=<?= urlencode('En attente') ?>" class="btn <?= $filtre==='En attente'?'btn-primary':'btn-ghost' ?>">En attente</a>
+    <a href="?filtre=<?= urlencode('Confirmé') ?>" class="btn <?= $filtre==='Confirmé'?'btn-primary':'btn-ghost' ?>">Confirmés</a>
+    <a href="?filtre=<?= urlencode('Refusé') ?>" class="btn <?= $filtre==='Refusé'?'btn-primary':'btn-ghost' ?>">Refusés</a>
+    <a href="?filtre=<?= urlencode('Terminé') ?>" class="btn <?= $filtre==='Terminé'?'btn-primary':'btn-ghost' ?>">Terminés</a>
 </div>
 
 <div class="table-wrap">
@@ -50,7 +50,7 @@ require __DIR__ . '/layout_haut.php';
         </td>
         <td><?= e($e['model']) ?></td>
         <td class="cell-mono"><?= $e['date_essai_proposee'] ? date('d/m/Y', strtotime($e['date_essai_proposee'])) : '—' ?></td>
-        <td><span class="badge <?= $statuts_class[$e['statut']] ?>"><?= $statuts_labels[$e['statut']] ?></span></td>
+        <td><span class="badge <?= $statuts_class[$e['statut']] ?? 'badge-wait' ?>"><?= e($statuts_labels[$e['statut']] ?? $e['statut']) ?></span></td>
         <td>
             <div class="actions">
                 <!-- "Gérer" reste un LIEN : il ne fait qu'afficher un formulaire. -->
@@ -104,10 +104,9 @@ require __DIR__ . '/layout_haut.php';
         <div class="form-group espace-sm">
             <label class="form-label">Statut</label>
             <select class="form-select" name="statut">
-                <option value="0" <?= $detail['statut']==0?'selected':'' ?>>En attente</option>
-                <option value="1" <?= $detail['statut']==1?'selected':'' ?>>Confirmé</option>
-                <option value="2" <?= $detail['statut']==2?'selected':'' ?>>Refusé</option>
-                <option value="3" <?= $detail['statut']==3?'selected':'' ?>>Terminé</option>
+                <?php foreach ($statuts_labels as $val => $lib): ?>
+                <option value="<?= e($val) ?>" <?= $detail['statut']===$val?'selected':'' ?>><?= e($lib) ?></option>
+                <?php endforeach; ?>
             </select>
         </div>
         <div class="form-group">
