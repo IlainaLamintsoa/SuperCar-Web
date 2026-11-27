@@ -20,5 +20,5 @@ unset(
 // il ne pourra plus s'en servir.
 session_regenerate_id(true);
 
-header('Location: logina.php');
+header('Location: login.php');
 exit();
