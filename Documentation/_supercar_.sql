@@ -412,12 +412,16 @@ INSERT INTO `voiture` (`id_voiture`, `model`, `annee`, `prix`, `specs`, `type_ca
 --
 -- Triggers `voiture`
 --
+DROP TRIGGER IF EXISTS insert_voiture;
+ 
 DELIMITER $$
-CREATE TRIGGER `insert_voiture` AFTER INSERT ON `voiture` FOR EACH ROW BEGIN
-    INSERT INTO audit (nom_table, action, date_action, id_produit)
-    VALUES ('voiture', 'insertion', NOW(), NEW.id_voiture);
-END
-$$
+CREATE TRIGGER insert_voiture
+AFTER INSERT ON voiture
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit (nom_table, action, date_action, id_produit, id_admin)
+    VALUES ('voiture', 'insertion', NOW(), NEW.id_voiture, @id_admin);
+END$$
 DELIMITER ;
 
 -- --------------------------------------------------------
@@ -741,6 +745,47 @@ ALTER TABLE `voiture`
 ALTER TABLE `voiture_images`
   ADD CONSTRAINT `voiture_images_ibfk_1` FOREIGN KEY (`id_voiture`) REFERENCES `voiture` (`id_voiture`);
 COMMIT;
+
+DROP PROCEDURE IF EXISTS maj_statut_essai;
+DELIMITER $$
+CREATE PROCEDURE maj_statut_essai(
+    IN p_id INT,
+    IN p_statut VARCHAR(20),
+    IN p_commentaire TEXT
+)
+BEGIN
+    UPDATE demandeessai
+    SET statut = p_statut,
+        commentaire = p_commentaire
+    WHERE id_demande = p_id;
+
+    IF p_statut = 'confirme' THEN
+        UPDATE voiture
+        SET disponible = 0
+        WHERE id_voiture = (
+            SELECT id_voiture
+            FROM demandeessai
+            WHERE id_demande = p_id
+        );
+    ELSE
+        -- Libérer seulement s'il n'y a aucun essai confirmé pour cette voiture
+        UPDATE voiture
+        SET disponible = 1
+        WHERE id_voiture = (
+            SELECT id_voiture
+            FROM demandeessai
+            WHERE id_demande = p_id
+        )
+        AND id_voiture NOT IN (
+            SELECT id_voiture
+            FROM demandeessai
+            WHERE statut = 'confirme'
+        );
+    END IF;
+END$$
+
+DELIMITER ;
+
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
